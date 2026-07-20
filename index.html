@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chemistry 11 Bilingual Study System | 化學 11 雙語學習系統</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .flashcard {
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-300 font-sans">
+
+    <!-- Header Section -->
+    <header class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-brand-100 dark:bg-brand-900 text-brand-600 dark:text-brand-300 rounded-xl">
+                    <i data-lucide="beaker" class="w-8 h-8"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-brand-600 to-indigo-600 dark:from-brand-400 dark:to-indigo-400 bg-clip-text text-transparent">
+                        Chemistry 11 Study System
+                    </h1>
+                    <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+                        Bilingual Vocabulary & Interactive Quiz Tool | 化學 11 雙語詞彙與互動測驗
+                    </p>
+                </div>
+            </div>
+
+            <!-- Global Controls -->
+            <div class="flex items-center gap-2">
+                <!-- Dark Mode Toggle -->
+                <button id="themeToggle" class="p-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition" title="Toggle Theme">
+                    <i data-lucide="sun" id="sunIcon" class="w-5 h-5 hidden"></i>
+                    <i data-lucide="moon" id="moonIcon" class="w-5 h-5"></i>
+                </button>
+                <!-- Help Dialog Trigger -->
+                <button onclick="toggleHelpModal(true)" class="p-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition" title="Help & Shortcuts">
+                    <i data-lucide="help-circle" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Topic Filtering & Navigation tabs -->
+        <section class="mb-8">
+            <div class="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Filter by Core Topic | 按主題篩選</label>
+                        <select id="topicFilter" class="w-full sm:w-80 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-100 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-brand-500 outline-none transition">
+                            <option value="all">All Topics | 所有主題 (56 terms)</option>
+                            <option value="1">1. Safety, Measurement, & Precision | 實驗安全與精準度</option>
+                            <option value="2">2. Matter & Classification | 物質與分類</option>
+                            <option value="3">3. Atomic Theory & Periodic Trends | 原子理論與週期趨勢</option>
+                            <option value="4">4. Chemical Bonding & Nomenclature | 化學鍵與命名法</option>
+                            <option value="5">5. The Mole & Stoichiometry | 莫耳與化學計量</option>
+                            <option value="6">6. Solutions & Solubility | 溶液與溶解度</option>
+                        </select>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-4 sm:items-center">
+                        <!-- Navigation Tabs (Study, MCQ, Matching, Table) -->
+                        <div class="bg-gray-100 dark:bg-gray-700 p-1 rounded-xl flex gap-1">
+                            <button onclick="switchTab('study')" id="tab-study" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition bg-white dark:bg-gray-800 shadow-sm text-brand-600 dark:text-brand-300">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                                <span>Flashcards | 卡片</span>
+                            </button>
+                            <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200">
+                                <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+                                <span>MCQ Quiz | 測驗</span>
+                            </button>
+                            <button onclick="switchTab('match')" id="tab-match" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200">
+                                <i data-lucide="grid" class="w-4 h-4"></i>
+                                <span>Matching | 配對</span>
+                            </button>
+                            <button onclick="switchTab('table')" id="tab-table" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200">
+                                <i data-lucide="table" class="w-4 h-4"></i>
+                                <span>Table | 總表</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search and Stats row -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-gray-100 dark:border-gray-700">
+                    <div class="relative flex-1 max-w-md">
+                        <i data-lucide="search" class="absolute left-3.5 top-3 w-4 h-4 text-gray-400"></i>
+                        <input type="text" id="searchTerm" placeholder="Search terms, translations, definitions... | 搜尋..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:ring-2 focus:ring-brand-500 outline-none text-sm transition">
+                    </div>
+                    <div class="flex gap-4 text-xs font-medium text-gray-500 dark:text-gray-400">
+                        <div>Active list: <span id="termCount" class="text-brand-600 dark:text-brand-400 font-bold">56</span> terms</div>
+                        <div>|</div>
+                        <div>Starred: <span id="starCount" class="text-amber-500 font-bold">0</span></div>
+                        <div>|</div>
+                        <div>Mastered: <span id="masterCount" class="text-emerald-500 font-bold">0</span> / 56</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= STUDY TAB ================= -->
+        <div id="section-study" class="space-y-6">
+            <!-- Flashcard Arena -->
+            <div class="flex flex-col items-center">
+                <div class="w-full max-w-2xl perspective-1000">
+                    <div id="flashcard" class="flashcard transform-style-3d bg-transparent relative cursor-pointer h-96 w-full rounded-3xl shadow-xl transition-all border border-gray-200/50 dark:border-gray-700/50" onclick="flipCard()">
+
+                        <!-- Front Face -->
+                        <div class="backface-hidden absolute inset-0 bg-gradient-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-850 p-8 flex flex-col justify-between rounded-3xl border border-gray-200 dark:border-gray-700">
+                            <!-- Front Header -->
+                            <div class="flex items-center justify-between">
+                                <span id="cardTopicBadge" class="px-3 py-1 bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 text-xs font-bold rounded-full tracking-wide">
+                                    TOPIC BADGE
+                                </span>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="toggleStar(event)" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-300 hover:text-amber-500 transition" title="Star Card">
+                                        <i data-lucide="star" id="cardStarIcon" class="w-5 h-5"></i>
+                                    </button>
+                                    <button onclick="toggleMastery(event)" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-300 hover:text-emerald-500 transition" title="Mark as Mastered">
+                                        <i data-lucide="check-circle-2" id="cardMasterIcon" class="w-5 h-5"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Front Core Word -->
+                            <div class="text-center space-y-4 py-4">
+                                <p class="text-sm font-semibold tracking-wide text-indigo-500 uppercase">Chemical Term | 化學術語</p>
+                                <h2 id="cardEnglish" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-800 dark:text-white leading-tight">
+                                    Precision
+                                </h2>
+                                <p class="text-xs text-gray-400 dark:text-gray-500">Click card or press SPACE to flip | 點擊卡片或按空白鍵翻轉</p>
+                            </div>
+
+                            <!-- Front Footer -->
+                            <div class="flex items-center justify-between text-xs text-gray-400 dark:text-gray-500 border-t border-gray-100 dark:border-gray-700/50 pt-4">
+                                <span id="cardIndexIndicator">1 / 56</span>
+                                <button onclick="speakWord(event)" class="p-2 rounded-full hover:bg-brand-50 dark:hover:bg-brand-950 text-brand-500 dark:text-brand-400 transition" title="Listen Pronunciation">
+                                    <i data-lucide="volume-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Back Face -->
+                        <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-indigo-50/50 to-white dark:from-slate-800 dark:to-gray-850 p-8 flex flex-col justify-between rounded-3xl border border-indigo-100 dark:border-indigo-950">
+                            <!-- Back Header -->
+                            <div class="flex items-center justify-between">
+                                <span id="cardTopicBadgeBack" class="px-3 py-1 bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 text-xs font-bold rounded-full">
+                                    TOPIC BADGE
+                                </span>
+                                <div class="flex items-center gap-1.5 text-xs text-indigo-500 dark:text-indigo-400 font-semibold bg-indigo-50 dark:bg-indigo-950/30 px-2.5 py-1 rounded-lg">
+                                    <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                                    <span>Definition | 釋義</span>
+                                </div>
+                            </div>
+
+                            <!-- Back Core Meaning -->
+                            <div class="text-center space-y-3 py-4">
+                                <h3 id="cardChinese" class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
+                                    精密度
+                                </h3>
+                                <div class="h-px bg-gradient-to-r from-transparent via-indigo-200 dark:via-indigo-800 to-transparent my-1"></div>
+                                <p id="cardDefinition" class="text-base sm:text-lg text-gray-600 dark:text-gray-300 leading-relaxed font-medium">
+                                    The degree of reproducibility, consistency, or agreement among repeated measurements of the same quantity.
+                                </p>
+                            </div>
+
+                            <!-- Back Footer -->
+                            <div class="flex items-center justify-between text-xs text-gray-400 dark:text-gray-500 border-t border-indigo-50 dark:border-indigo-950/50 pt-4">
+                                <span>Click anywhere to flip back | 再次點擊翻回正面</span>
+                                <button onclick="speakDefinition(event)" class="p-2 rounded-full hover:bg-brand-50 dark:hover:bg-brand-950 text-brand-500 dark:text-brand-400 transition" title="Listen Definition">
+                                    <i data-lucide="volume-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="flex items-center gap-3 mt-8">
+                    <button onclick="prevCard()" class="p-3 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 rounded-2xl text-gray-700 dark:text-gray-200 shadow-sm transition active:scale-95" title="Previous (Left Arrow)">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="toggleCardSelectionStatus()" id="masteryCheckBtn" class="flex items-center gap-2 px-5 py-3 bg-white dark:bg-gray-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 border border-gray-200 dark:border-gray-700 hover:border-emerald-200 dark:hover:border-emerald-900 text-gray-700 dark:text-gray-200 hover:text-emerald-600 dark:hover:text-emerald-400 rounded-2xl shadow-sm transition font-semibold text-sm">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Mark Mastered | 標記已掌握</span>
+                    </button>
+                    <button onclick="shuffleCards()" class="p-3 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 rounded-2xl text-gray-700 dark:text-gray-200 shadow-sm transition active:scale-95" title="Shuffle Cards">
+                        <i data-lucide="shuffle" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="nextCard()" class="p-3 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 rounded-2xl text-gray-700 dark:text-gray-200 shadow-sm transition active:scale-95" title="Next (Right Arrow / Space)">
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Star Filter Toggle -->
+                <div class="flex items-center gap-4 mt-6">
+                    <button onclick="toggleStarFilter()" id="starFilterBtn" class="flex items-center gap-2 px-4 py-2 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-xl text-sm font-semibold text-gray-600 dark:text-gray-400 transition hover:bg-amber-50 hover:text-amber-500">
+                        <i data-lucide="star" class="w-4 h-4"></i>
+                        <span>Show Starred Only | 僅顯示星標卡片</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MCQ QUIZ TAB ================= -->
+        <div id="section-quiz" class="hidden max-w-3xl mx-auto space-y-6">
+            <div class="bg-white dark:bg-gray-800 p-6 sm:p-8 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-lg space-y-6">
+                <!-- MCQ Header -->
+                <div class="flex items-center justify-between border-b border-gray-100 dark:border-gray-700 pb-4">
+                    <div class="space-y-1">
+                        <h2 class="text-xl font-bold text-gray-800 dark:text-white">Multiple-Choice Quiz</h2>
+                        <p class="text-xs text-gray-400 dark:text-gray-500">Test your knowledge of the active vocabulary pool</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-sm font-bold text-indigo-500" id="quizScoreText">Score: 0 / 0</span>
+                        <div class="text-xs text-gray-400 dark:text-gray-500" id="quizAccuracyText">Accuracy: 0%</div>
+                    </div>
+                </div>
+
+                <!-- MCQ Configuration / Start Game -->
+                <div id="quiz-start-screen" class="space-y-4 py-8 text-center">
+                    <div class="mx-auto w-16 h-16 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-500 rounded-full flex items-center justify-center mb-4">
+                        <i data-lucide="award" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-lg font-bold">Ready to start the quiz?</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 max-w-md mx-auto">
+                        We'll test you with multiple choice questions matching English terms to their Traditional Chinese definition. You can filter by topics using the selector above.
+                    </p>
+                    <button onclick="startQuiz()" class="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-2xl shadow transition-all transform active:scale-95">
+                        Start Quiz | 開始測驗
+                    </button>
+                </div>
+
+                <!-- MCQ Active Question -->
+                <div id="quiz-question-screen" class="hidden space-y-6">
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center text-xs font-bold text-indigo-500 tracking-wide uppercase">
+                            <span>Question | 題目</span>
+                            <span id="quizProgressText">1 of 10</span>
+                        </div>
+                        <!-- Progress bar -->
+                        <div class="w-full bg-gray-100 dark:bg-gray-700 h-2 rounded-full overflow-hidden">
+                            <div id="quizProgressBar" class="bg-indigo-500 h-full transition-all duration-300" style="width: 10%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 dark:bg-gray-700/30 p-6 rounded-2xl border border-gray-150 dark:border-gray-700">
+                        <p id="mcqQuestionTerm" class="text-3xl font-extrabold text-gray-900 dark:text-white text-center tracking-tight">
+                            Solubility
+                        </p>
+                    </div>
+
+                    <!-- Options Grid -->
+                    <div class="grid grid-cols-1 gap-3.5" id="mcqOptionsContainer">
+                        <!-- Dynamic Options buttons go here -->
+                    </div>
+
+                    <!-- Next Question / Result actions -->
+                    <div id="quizAnswerFeedback" class="hidden p-4 rounded-xl text-sm font-semibold transition flex items-center justify-between">
+                        <span id="feedbackText"></span>
+                        <button onclick="nextMcqQuestion()" class="flex items-center gap-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition">
+                            <span>Next Question</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MCQ Summary Screen -->
+                <div id="quiz-summary-screen" class="hidden text-center py-8 space-y-6">
+                    <div class="mx-auto w-20 h-20 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-500 rounded-full flex items-center justify-center">
+                        <i data-lucide="check-circle" class="w-12 h-12"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="text-2xl font-extrabold text-gray-900 dark:text-white">Quiz Completed!</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Great effort studying Chemistry 11!</p>
+                    </div>
+
+                    <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl border border-gray-150 dark:border-gray-700 max-w-sm mx-auto grid grid-cols-2 gap-4">
+                        <div>
+                            <div class="text-xs text-gray-400 dark:text-gray-500 uppercase font-bold tracking-wider">Final Score</div>
+                            <div class="text-2xl font-black text-brand-600 dark:text-brand-400" id="mcqFinalScore">8/10</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-gray-400 dark:text-gray-500 uppercase font-bold tracking-wider">Accuracy</div>
+                            <div class="text-2xl font-black text-indigo-500" id="mcqFinalAccuracy">80%</div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-center gap-3">
+                        <button onclick="startQuiz()" class="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl shadow transition">
+                            Play Again | 重新挑戰
+                        </button>
+                        <button onclick="switchTab('study')" class="px-6 py-3 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold rounded-xl transition">
+                            Back to Cards | 回卡片
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MATCHING GAME TAB ================= -->
+        <div id="section-match" class="hidden space-y-6">
+            <div class="bg-white dark:bg-gray-800 p-6 sm:p-8 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-lg space-y-6">
+                <!-- Matching Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 dark:border-gray-700 pb-4">
+                    <div class="space-y-1">
+                        <h2 class="text-xl font-bold text-gray-800 dark:text-white">Vocabulary Matching Game | 詞彙配對遊戲</h2>
+                        <p class="text-xs text-gray-400 dark:text-gray-500">Match the English terms on the left with their Traditional Chinese translations & definitions on the right.</p>
+                    </div>
+                    <div class="flex gap-4 text-sm font-semibold">
+                        <div class="text-indigo-500">Time: <span id="matchTimer">0.0s</span></div>
+                        <div class="text-emerald-500">Best: <span id="matchBestTime">--s</span></div>
+                    </div>
+                </div>
+
+                <!-- Match Setup / Start screen -->
+                <div id="match-start-screen" class="space-y-4 py-8 text-center">
+                    <div class="mx-auto w-16 h-16 bg-brand-50 dark:bg-brand-900/30 text-brand-500 rounded-full flex items-center justify-center mb-4">
+                        <i data-lucide="layers" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-lg font-bold">Start the Matching Game</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 max-w-md mx-auto">
+                        We'll display 6 English terms and 6 Traditional Chinese translations & definitions in a scrambled board. Click an item from each column to form correct pairs as fast as you can!
+                    </p>
+                    <button onclick="startMatchingGame()" class="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-2xl shadow transition transform active:scale-95">
+                        Start Game | 開始遊戲
+                    </button>
+                </div>
+
+                <!-- Game Area -->
+                <div id="match-game-area" class="hidden space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Column Left: English Terms -->
+                        <div class="space-y-3">
+                            <h4 class="text-xs font-black uppercase tracking-wider text-gray-400 mb-2">English Terms (Left Column)</h4>
+                            <div class="space-y-2.5" id="matchEnglishCol">
+                                <!-- Dynamic items -->
+                            </div>
+                        </div>
+
+                        <!-- Column Right: Chinese + Definitions -->
+                        <div class="space-y-3">
+                            <h4 class="text-xs font-black uppercase tracking-wider text-gray-400 mb-2">Traditional Chinese & Definitions (Right Column)</h4>
+                            <div class="space-y-2.5" id="matchChineseCol">
+                                <!-- Dynamic items -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Success Screen -->
+                <div id="match-success-screen" class="hidden text-center py-8 space-y-6 animate-bounce">
+                    <div class="mx-auto w-20 h-20 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-500 rounded-full flex items-center justify-center">
+                        <i data-lucide="party-popper" class="w-12 h-12"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <h3 class="text-2xl font-black text-gray-950 dark:text-white">Awesome! Match Completed!</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">You paired all terms perfectly.</p>
+                    </div>
+                    <div class="p-5 bg-gray-50 dark:bg-gray-700 rounded-2xl border max-w-xs mx-auto">
+                        <div class="text-xs text-gray-400 uppercase font-semibold">Your Finish Time</div>
+                        <div class="text-3xl font-black text-emerald-500" id="matchFinalTime">12.4 seconds</div>
+                    </div>
+                    <div class="flex justify-center gap-3">
+                        <button onclick="startMatchingGame()" class="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl shadow transition">
+                            Play Again | 再試一次
+                        </button>
+                        <button onclick="switchTab('study')" class="px-6 py-3 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold rounded-xl transition">
+                            Back to Cards | 回卡片
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= REFERENCE TABLE TAB ================= -->
+        <div id="section-table" class="hidden space-y-6">
+            <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-lg overflow-hidden">
+                <!-- Table Controls / Header -->
+                <div class="p-6 border-b border-gray-150 dark:border-gray-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-800 dark:text-white">Interactive Reference Table</h2>
+                        <p class="text-xs text-gray-400 dark:text-gray-500">Comprehensive study table with fast sorting and search functionality.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="exportTableToCSV()" class="flex items-center gap-1.5 px-4 py-2 border border-gray-200 dark:border-gray-700 text-sm font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-xl transition">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Export CSV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Responsive Table Wrapper -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-700 text-xs font-bold text-gray-500 uppercase tracking-wider">
+                                <th class="p-4 w-12 text-center">Star</th>
+                                <th class="p-4 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition" onclick="sortTableBy('id')">
+                                    <div class="flex items-center gap-1">
+                                        <span>#</span>
+                                        <i data-lucide="chevrons-up-down" class="w-3 h-3"></i>
+                                    </div>
+                                </th>
+                                <th class="p-4 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition" onclick="sortTableBy('english')">
+                                    <div class="flex items-center gap-1">
+                                        <span>English Term</span>
+                                        <i data-lucide="chevrons-up-down" class="w-3 h-3"></i>
+                                    </div>
+                                </th>
+                                <th class="p-4 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition" onclick="sortTableBy('chinese')">
+                                    <div class="flex items-center gap-1">
+                                        <span>Traditional Chinese</span>
+                                        <i data-lucide="chevrons-up-down" class="w-3 h-3"></i>
+                                    </div>
+                                </th>
+                                <th class="p-4">1-Sentence Definition / Formula</th>
+                                <th class="p-4 w-28 text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="referenceTableBody" class="divide-y divide-gray-150 dark:divide-gray-700 text-sm">
+                            <!-- Dynamic Table Row items -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Help & Shortcut Overlay Modal -->
+    <div id="helpModal" class="hidden fixed inset-0 bg-black/60 z-[100] backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-200 dark:border-gray-700 max-w-md w-full shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div class="p-6 border-b border-gray-150 dark:border-gray-700 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="keyboard" class="w-5 h-5 text-indigo-500"></i>
+                    <h3 class="font-bold text-lg">Keyboard Shortcuts & Guide</h3>
+                </div>
+                <button onclick="toggleHelpModal(false)" class="p-1 rounded-lg hover:bg-gray-150 dark:hover:bg-gray-700 text-gray-400">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Use these fast keyboard hotkeys during flashcard study mode:
+                </p>
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Flip card</span>
+                        <kbd class="px-2.5 py-1 bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md shadow-sm text-xs font-bold font-mono">SPACE</kbd>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Next Card</span>
+                        <kbd class="px-2.5 py-1 bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md shadow-sm text-xs font-bold font-mono">➔ (Right Arrow)</kbd>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Previous Card</span>
+                        <kbd class="px-2.5 py-1 bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md shadow-sm text-xs font-bold font-mono">磁 (Left Arrow)</kbd>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Toggle Star</span>
+                        <kbd class="px-2.5 py-1 bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md shadow-sm text-xs font-bold font-mono">S</kbd>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Toggle Mastered</span>
+                        <kbd class="px-2.5 py-1 bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md shadow-sm text-xs font-bold font-mono">M</kbd>
+                    </div>
+                </div>
+                <div class="bg-indigo-50 dark:bg-indigo-950/30 p-4 rounded-2xl border border-indigo-100 dark:border-indigo-900 text-xs text-indigo-600 dark:text-indigo-400 leading-relaxed">
+                    <strong>Bilingual Pronunciation Tip:</strong> Tap the sound speaker icon to hear high-fidelity text-to-speech pronunciation of the English or Chinese definitions!
+                </div>
+            </div>
+            <div class="p-6 bg-gray-50 dark:bg-gray-700/50 border-t border-gray-150 dark:border-gray-700 flex justify-end">
+                <button onclick="toggleHelpModal(false)" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow transition text-sm">
+                    Got it!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN JAVASCRIPT SYSTEM -->
+    <script>
+        // Core Vocabulary Data (56 entries across 6 topics)
+        const vocabularyData = [
+            // Topic 1
+            { id: 1, topicId: 1, topicName: "Safety, Measurement, & Precision", english: "Safety", chinese: "實驗室安全", definition: "Procedures, equipment, and precautions used to prevent accidents and injuries in a chemistry laboratory." },
+            { id: 2, topicId: 1, topicName: "Safety, Measurement, & Precision", english: "WHMIS", chinese: "加拿大工作場所危險物質資訊系統", definition: "Workplace Hazardous Materials Information System, a standardized system for classifying and labeling hazardous materials." },
+            { id: 3, topicId: 1, topicName: "Safety, Measurement, & Precision", english: "SDS (Safety Data Sheet)", chinese: "安全資料表", definition: "A comprehensive document providing detailed safety, handling, and hazard identification information for specific chemicals." },
+            { id: 4, topicId: 1, topicName: "Safety, Measurement, & Precision", english: "Precision", chinese: "精密度", definition: "The degree of reproducibility, consistency, or agreement among repeated measurements of the same quantity." },
+            { id: 5, topicId: 1, topicName: "Safety, Measurement, & Precision", english: "Accuracy", chinese: "準確度", definition: "The closeness of a measured value to the true, actual, or accepted value of a quantity." },
+            { id: 6, topicId: 1, topicName: "Safety, Measurement, & Precision", english: "Significant Figures", chinese: "有效數字", definition: "The digits in a measurement that are known with certainty plus one final estimated or uncertain digit." },
+            { id: 7, topicId: 1, topicName: "Safety, Measurement, & Precision", english: "Systematic Error", chinese: "系統誤差", definition: "A consistent, repeatable error in measurements usually caused by faulty equipment or flawed experimental design." },
+            { id: 8, topicId: 1, topicName: "Safety, Measurement, & Precision", english: "Random Error", chinese: "隨機誤差", definition: "Unpredictable, uncontrollable fluctuations in measurements that can be minimized by performing multiple trials." },
+
+            // Topic 2
+            { id: 9, topicId: 2, topicName: "Matter & Classification", english: "Matter", chinese: "物質", definition: "Anything that has mass, exhibits inertia, and takes up physical space." },
+            { id: 10, topicId: 2, topicName: "Matter & Classification", english: "Pure Substance", chinese: "純物質", definition: "A form of matter with a constant chemical composition and distinct, uniform properties, consisting of elements or compounds." },
+            { id: 11, topicId: 2, topicName: "Matter & Classification", english: "Element", chinese: "元素", definition: "A pure substance that cannot be broken down into simpler substances by chemical means, consisting of only one type of atom." },
+            { id: 12, topicId: 2, topicName: "Matter & Classification", english: "Compound", chinese: "化合物", definition: "A pure substance composed of two or more different elements chemically bonded together in fixed proportions." },
+            { id: 13, topicId: 2, topicName: "Matter & Classification", english: "Mixture", chinese: "混合物", definition: "A physical combination of two or more substances in which each substance retains its individual chemical identity and properties." },
+            { id: 14, topicId: 2, topicName: "Matter & Classification", english: "Homogeneous Mixture (Solution)", chinese: "均勻混合物 (溶液)", definition: "A mixture that is uniform in composition and appearance throughout, consisting of a single phase." },
+            { id: 15, topicId: 2, topicName: "Matter & Classification", english: "Heterogeneous Mixture", chinese: "不均勻混合物", definition: "A mixture that does not have a uniform composition and contains visibly distinct components or phases." },
+            { id: 16, topicId: 2, topicName: "Matter & Classification", english: "Filtration", chinese: "過濾法", definition: "A separation technique that uses a porous barrier to separate solid particles from a liquid or gas in a heterogeneous mixture." },
+            { id: 17, topicId: 2, topicName: "Matter & Classification", english: "Distillation", chinese: "蒸餾法", definition: "A separation technique based on differences in the boiling points of volatile substances in a liquid mixture." },
+            { id: 18, topicId: 2, topicName: "Matter & Classification", english: "Chromatography", chinese: "層析法", definition: "A separation technique that distributes components of a mixture between a stationary phase and a mobile phase based on differential affinity." },
+            { id: 19, topicId: 2, topicName: "Matter & Classification", english: "Physical Change", chinese: "物理變化", definition: "A change in the form or state of matter that does not alter its chemical composition or identity." },
+            { id: 20, topicId: 2, topicName: "Matter & Classification", english: "Chemical Change", chinese: "化學變化", definition: "A process in which one or more substances are converted into entirely new substances with different chemical properties." },
+
+            // Topic 3
+            { id: 21, topicId: 3, topicName: "Atomic Theory & Periodic Trends", english: "Proton", chinese: "質子", definition: "A stable, positively charged subatomic particle located in the nucleus of an atom, with a relative mass of 1 amu." },
+            { id: 22, topicId: 3, topicName: "Atomic Theory & Periodic Trends", english: "Neutron", chinese: "中子", definition: "A neutral subatomic particle located in the nucleus of an atom, with a relative mass of approximately 1 amu." },
+            { id: 23, topicId: 3, topicName: "Atomic Theory & Periodic Trends", english: "Electron", chinese: "電子", definition: "A stable, negatively charged subatomic particle orbiting the atomic nucleus, with a negligible relative mass." },
+            { id: 24, topicId: 3, topicName: "Atomic Theory & Periodic Trends", english: "Atomic Number", chinese: "原子序", definition: "The number of protons in the nucleus of an atom, which uniquely determines the identity of an element." },
+            { id: 25, topicId: 3, topicName: "Atomic Theory & Periodic Trends", english: "Mass Number", chinese: "質量數", definition: "The total number of protons and neutrons in the nucleus of a specific atom." },
+            { id: 26, topicId: 3, topicName: "Atomic Theory & Periodic Trends", english: "Isotopes", chinese: "同位素", definition: "Atoms of the same element with the same number of protons but different numbers of neutrons, resulting in different mass numbers." },
+            { id: 27, topicId: 3, topicName: "Atomic Theory & Periodic Trends", english: "Electron Configuration", chinese: "電子組態", definition: "The specific distribution of an atom's electrons among its atomic orbitals in energy levels and sublevels." },
+            { id: 28, topicId: 3, topicName: "Atomic Theory & Periodic Trends", english: "Valence Electrons", chinese: "價電子", definition: "The electrons in the outermost shell of an atom that participate in chemical bonding." },
+            { id: 29, topicId: 3, topicName: "Atomic Theory & Periodic Trends", english: "Ground State", chinese: "基態", definition: "The lowest, most stable energy state of an atom or its electrons." },
+            { id: 30, topicId: 3, topicName: "Atomic Theory & Periodic Trends", english: "Excited State", chinese: "激發態", definition: "A temporary state in which an electron has absorbed energy and jumped to a higher energy level than its ground state." },
+            { id: 31, topicId: 3, topicName: "Atomic Theory & Periodic Trends", english: "Atomic Radius", chinese: "原子半徑", definition: "One-half the distance between the nuclei of identical atoms bonded together, decreasing across a period and increasing down a group." },
+            { id: 32, topicId: 3, topicName: "Atomic Theory & Periodic Trends", english: "Ionization Energy", chinese: "游離能", definition: "The minimum energy required to remove the most loosely bound electron from an atom in its gaseous state." },
+            { id: 33, topicId: 3, topicName: "Atomic Theory & Periodic Trends", english: "Electronegativity", chinese: "電負度", definition: "A measure of the relative tendency of an atom to attract a shared pair of electrons in a chemical bond." },
+
+            // Topic 4
+            { id: 34, topicId: 4, topicName: "Chemical Bonding & Nomenclature", english: "Ionic Bond", chinese: "離子鍵", definition: "A chemical bond formed through the electrostatic attraction between oppositely charged ions, typically between metals and non-metals." },
+            { id: 35, topicId: 4, topicName: "Chemical Bonding & Nomenclature", english: "Covalent Bond", chinese: "共價鍵", definition: "A chemical bond formed by the sharing of one or more pairs of electrons between two non-metal atoms." },
+            { id: 36, topicId: 4, topicName: "Chemical Bonding & Nomenclature", english: "Polyatomic Ion", chinese: "多原子離子", definition: "A charged chemical species composed of two or more atoms covalently bonded that act as a single ionic unit." },
+            { id: 37, topicId: 4, topicName: "Chemical Bonding & Nomenclature", english: "Polar Covalent Bond", chinese: "極性共價鍵", definition: "A covalent bond in which the bonding electrons are shared unequally due to a difference in electronegativity, creating dipole moments." },
+            { id: 38, topicId: 4, topicName: "Chemical Bonding & Nomenclature", english: "Nonpolar Covalent Bond", chinese: "非極性共價鍵", definition: "A covalent bond in which electrons are shared equally between atoms with identical or very similar electronegativities." },
+            { id: 39, topicId: 4, topicName: "Chemical Bonding & Nomenclature", english: "Electronegativity Difference", chinese: "電負度差", definition: "The absolute difference in electronegativity (\u0394\u03c7) between two bonded atoms, used to predict bond type (ionic or covalent)." },
+            { id: 40, topicId: 4, topicName: "Chemical Bonding & Nomenclature", english: "Lewis Structure", chinese: "路易斯結構", definition: "A structural formula representation of a molecule showing all bonding electron pairs and non-bonding lone pairs of valence electrons." },
+
+            // Topic 5
+            { id: 41, topicId: 5, topicName: "The Mole & Stoichiometry", english: "Mole", chinese: "莫耳", definition: "The SI unit for amount of substance, representing exactly 6.022 \u00d7 10^23 elementary entities." },
+            { id: 42, topicId: 5, topicName: "The Mole & Stoichiometry", english: "Avogadro's Number", chinese: "阿佛加德羅常數", definition: "The number of representative particles in one mole of a substance, equal to 6.022 \u00d7 10^23 mol^-1." },
+            { id: 43, topicId: 5, topicName: "The Mole & Stoichiometry", english: "Molar Mass", chinese: "莫耳質量", definition: "The mass in grams of one mole of a substance, expressed in units of grams per mole (g/mol)." },
+            { id: 44, topicId: 5, topicName: "The Mole & Stoichiometry", english: "Empirical Formula", chinese: "實驗式 (簡式)", definition: "A chemical formula showing the simplest whole-number ratio of atoms of each element in a compound." },
+            { id: 45, topicId: 5, topicName: "The Mole & Stoichiometry", english: "Molecular Formula", chinese: "分子式", definition: "A chemical formula that specifies the actual number of atoms of each element in a single molecule of a compound." },
+            { id: 46, topicId: 5, topicName: "The Mole & Stoichiometry", english: "Stoichiometry", chinese: "化學計量", definition: "The quantitative calculation of relative amounts of reactants and products in a balanced chemical reaction." },
+            { id: 47, topicId: 5, topicName: "The Mole & Stoichiometry", english: "Limiting Reactant", chinese: "限量試劑", definition: "The reactant in a chemical reaction that is completely consumed first, thereby limiting the maximum amount of product that can form." },
+            { id: 48, topicId: 5, topicName: "The Mole & Stoichiometry", english: "Excess Reactant", chinese: "過量試劑", definition: "The reactant that is not completely consumed in a chemical reaction, leaving some unreacted substance behind." },
+            { id: 49, topicId: 5, topicName: "The Mole & Stoichiometry", english: "Theoretical Yield", chinese: "理論產量", definition: "The maximum amount of product that can be generated from a given quantity of limiting reactant, calculated stoichiometricly." },
+            { id: 50, topicId: 5, topicName: "The Mole & Stoichiometry", english: "Percent Yield", chinese: "產率", definition: "The percentage ratio of the actual experimental yield to the theoretical yield: Percent Yield = (Actual / Theoretical) * 100%." },
+
+            // Topic 6
+            { id: 51, topicId: 6, topicName: "Solutions & Solubility", english: "Solute", chinese: "溶質", definition: "The minor component in a solution, which is dissolved by the solvent." },
+            { id: 52, topicId: 6, topicName: "Solutions & Solubility", english: "Solvent", chinese: "溶劑", definition: "The major component in a solution, which dissolves the solute (typically water in aqueous solutions)." },
+            { id: 53, topicId: 6, topicName: "Solutions & Solubility", english: "Molarity", chinese: "體積莫耳濃度", definition: "The number of moles of solute dissolved per liter of solution: M = n/V." },
+            { id: 54, topicId: 6, topicName: "Solutions & Solubility", english: "Dilution", chinese: "稀釋", definition: "The process of decreasing the concentration of a solute in a solution, modeled by the formula: C1 * V1 = C2 * V2." },
+            { id: 55, topicId: 6, topicName: "Solutions & Solubility", english: "Solubility", chinese: "溶解度", definition: "The maximum quantity of solute that can dissolve in a specific volume of solvent at a given temperature and pressure." },
+            { id: 56, topicId: 6, topicName: "Solutions & Solubility", english: "Precipitate", chinese: "沉澱", definition: "An insoluble solid substance that separates out from a liquid solution during a chemical reaction." }
+        ];
+
+        // State variables
+        let currentTab = 'study';
+        let activeWords = [...vocabularyData];
+        let currentIdx = 0;
+        let isFlipped = false;
+        let showStarredOnly = false;
+        let tableSortKey = 'id';
+        let tableSortAsc = true;
+
+        // User personalization arrays stored in localStorage
+        let starredIds = JSON.parse(localStorage.getItem('chem11_starred')) || [];
+        let masteredIds = JSON.parse(localStorage.getItem('chem11_mastered')) || [];
+
+        // Quiz State
+        let mcqQuestionsList = [];
+        let mcqCurrentIndex = 0;
+        let mcqScore = 0;
+        let mcqAnswered = false;
+
+        // Match Game State
+        let matchTimerInterval = null;
+        let matchStartTime = 0;
+        let matchBestTime = parseFloat(localStorage.getItem('chem11_match_best')) || null;
+        let matchSelectedLeft = null;
+        let matchSelectedRight = null;
+        let matchPairsMatchedCount = 0;
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initTheme();
+            updateStats();
+            filterAndPopulateData();
+
+            // Keyboard navigation listener
+            window.addEventListener('keydown', handleKeyPress);
+
+            // Select inputs
+            document.getElementById('topicFilter').addEventListener('change', () => {
+                filterAndPopulateData();
+                resetQuiz();
+                resetMatchingGame();
+            });
+            document.getElementById('searchTerm').addEventListener('input', () => {
+                filterAndPopulateData();
+            });
+
+            if (matchBestTime) {
+                document.getElementById('matchBestTime').innerText = matchBestTime.toFixed(1) + 's';
+            }
+        });
+
+        // ------------------------------------
+        // Filter & Search Engine
+        // ------------------------------------
+        function filterAndPopulateData() {
+            const topicVal = document.getElementById('topicFilter').value;
+            const searchVal = document.getElementById('searchTerm').value.trim().toLowerCase();
+
+            // Start with base data
+            let result = [...vocabularyData];
+
+            // 1. Topic Filter
+            if (topicVal !== 'all') {
+                result = result.filter(item => item.topicId === parseInt(topicVal));
+            }
+
+            // 2. Star Filter (If study tab and activated)
+            if (showStarredOnly && currentTab === 'study') {
+                result = result.filter(item => starredIds.includes(item.id));
+            }
+
+            // 3. Search Term
+            if (searchVal) {
+                result = result.filter(item =>
+                    item.english.toLowerCase().includes(searchVal) ||
+                    item.chinese.toLowerCase().includes(searchVal) ||
+                    item.definition.toLowerCase().includes(searchVal) ||
+                    item.topicName.toLowerCase().includes(searchVal)
+                );
+            }
+
+            activeWords = result;
+            document.getElementById('termCount').innerText = activeWords.length;
+
+            // Update respective views
+            if (currentTab === 'study') {
+                currentIdx = 0;
+                isFlipped = false;
+                renderFlashcard();
+            } else if (currentTab === 'table') {
+                renderTable();
+            }
+        }
+
+        // ------------------------------------
+        // Theme Engine
+        // ------------------------------------
+        function initTheme() {
+            const isDark = localStorage.getItem('theme') === 'dark' ||
+                (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('sunIcon').classList.remove('hidden');
+                document.getElementById('moonIcon').classList.add('hidden');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('sunIcon').classList.add('hidden');
+                document.getElementById('moonIcon').classList.remove('hidden');
+            }
+
+            document.getElementById('themeToggle').addEventListener('click', () => {
+                const currentIsDark = document.documentElement.classList.contains('dark');
+                if (currentIsDark) {
+                    document.documentElement.classList.remove('dark');
+                    localStorage.setItem('theme', 'light');
+                    document.getElementById('sunIcon').classList.add('hidden');
+                    document.getElementById('moonIcon').classList.remove('hidden');
+                } else {
+                    document.documentElement.classList.add('dark');
+                    localStorage.setItem('theme', 'dark');
+                    document.getElementById('sunIcon').classList.remove('hidden');
+                    document.getElementById('moonIcon').classList.add('hidden');
+                }
+            });
+        }
+
+        // ------------------------------------
+        // Stats Sync
+        // ------------------------------------
+        function updateStats() {
+            document.getElementById('starCount').innerText = starredIds.length;
+            document.getElementById('masterCount').innerText = masteredIds.length;
+            // Update table if open
+            if (currentTab === 'table') {
+                renderTable();
+            }
+        }
+
+        // ------------------------------------
+        // Keyboard Support
+        // ------------------------------------
+        function handleKeyPress(e) {
+            // Ignore key events if user is typing in search box
+            if (document.activeElement.id === 'searchTerm') return;
+
+            if (currentTab === 'study') {
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    flipCard();
+                } else if (e.code === 'ArrowRight') {
+                    nextCard();
+                } else if (e.code === 'ArrowLeft') {
+                    prevCard();
+                } else if (e.code === 'KeyS') {
+                    e.preventDefault();
+                    toggleStarDirect();
+                } else if (e.code === 'KeyM') {
+                    e.preventDefault();
+                    toggleCardSelectionStatus();
+                }
+            }
+        }
+
+        function toggleHelpModal(show) {
+            const modal = document.getElementById('helpModal');
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        // Tab Swapping
+        function switchTab(tabId) {
+            currentTab = tabId;
+
+            // Hide all tabs
+            document.getElementById('section-study').classList.add('hidden');
+            document.getElementById('section-quiz').classList.add('hidden');
+            document.getElementById('section-match').classList.add('hidden');
+            document.getElementById('section-table').classList.add('hidden');
+
+            // Deactivate all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200";
+            });
+
+            // Activate chosen tab
+            document.getElementById('section-' + tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('tab-' + tabId);
+            activeBtn.className = "tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition bg-brand-500 text-white dark:bg-brand-600 shadow-sm";
+
+            // Initialize tabs accordingly
+            if (tabId === 'study') {
+                filterAndPopulateData();
+            } else if (tabId === 'table') {
+                renderTable();
+            } else if (tabId === 'quiz') {
+                resetQuiz();
+            } else if (tabId === 'match') {
+                resetMatchingGame();
+            }
+            lucide.createIcons();
+        }
+
+        // ------------------------------------
+        // FLASHCARD COMPONENT
+        // ------------------------------------
+        function renderFlashcard() {
+            const container = document.getElementById('flashcard');
+            if (activeWords.length === 0) {
+                // Render Empty State inside container
+                container.style.pointerEvents = 'none';
+                container.innerHTML = `
+                    <div class="absolute inset-0 bg-white dark:bg-gray-800 rounded-3xl border border-gray-200 dark:border-gray-700 flex flex-col items-center justify-center p-8 text-center space-y-4">
+                        <i data-lucide="layers-3" class="w-12 h-12 text-gray-300 dark:text-gray-600"></i>
+                        <h3 class="text-xl font-bold">No words found | 無符合單字</h3>
+                        <p class="text-sm text-gray-400 max-w-sm">Try choosing a different topic or clearing your search term filter.</p>
+                    </div>
+                `;
+                document.getElementById('cardIndexIndicator').innerText = "0 / 0";
+                document.getElementById('masteryCheckBtn').style.opacity = '0.5';
+                document.getElementById('masteryCheckBtn').disabled = true;
+                lucide.createIcons();
+                return;
+            }
+
+            container.style.pointerEvents = 'auto';
+            const word = activeWords[currentIdx];
+
+            // Render Front & Back
+            document.getElementById('cardTopicBadge').innerText = `${word.topicId}. ${word.topicName}`;
+            document.getElementById('cardTopicBadgeBack').innerText = `${word.topicId}. ${word.topicName}`;
+            document.getElementById('cardEnglish').innerText = word.english;
+            document.getElementById('cardChinese').innerText = word.chinese;
+            document.getElementById('cardDefinition').innerText = word.definition;
+            document.getElementById('cardIndexIndicator').innerText = `${currentIdx + 1} / ${activeWords.length}`;
+
+            // Sync visual Star & Mastery state icons
+            const isStarred = starredIds.includes(word.id);
+            const isMastered = masteredIds.includes(word.id);
+
+            const starIcon = document.getElementById('cardStarIcon');
+            const masterIcon = document.getElementById('cardMasterIcon');
+
+            if (isStarred) {
+                starIcon.className = "w-5 h-5 text-amber-500 fill-amber-500";
+            } else {
+                starIcon.className = "w-5 h-5 text-gray-300 hover:text-amber-500";
+            }
+
+            if (isMastered) {
+                masterIcon.className = "w-5 h-5 text-emerald-500 fill-emerald-500";
+                document.getElementById('masteryCheckBtn').innerHTML = `<i data-lucide="check-check" class="w-4 h-4 text-emerald-500"></i><span>Mastered! | 已掌握</span>`;
+            } else {
+                masterIcon.className = "w-5 h-5 text-gray-300 hover:text-emerald-500";
+                document.getElementById('masteryCheckBtn').innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Mark Mastered | 標記已掌握</span>`;
+            }
+
+            document.getElementById('masteryCheckBtn').style.opacity = '1';
+            document.getElementById('masteryCheckBtn').disabled = false;
+
+            // Enforce appropriate physical orientation of flip card
+            const flashcardElem = document.getElementById('flashcard');
+            if (isFlipped) {
+                flashcardElem.classList.add('flipped');
+            } else {
+                flashcardElem.classList.remove('flipped');
+            }
+            lucide.createIcons();
+        }
+
+        function flipCard() {
+            if (activeWords.length === 0) return;
+            isFlipped = !isFlipped;
+            const flashcardElem = document.getElementById('flashcard');
+            if (isFlipped) {
+                flashcardElem.classList.add('flipped');
+            } else {
+                flashcardElem.classList.remove('flipped');
+            }
+        }
+
+        function nextCard() {
+            if (activeWords.length === 0) return;
+            currentIdx = (currentIdx + 1) % activeWords.length;
+            isFlipped = false;
+            renderFlashcard();
+        }
+
+        function prevCard() {
+            if (activeWords.length === 0) return;
+            currentIdx = (currentIdx - 1 + activeWords.length) % activeWords.length;
+            isFlipped = false;
+            renderFlashcard();
+        }
+
+        function shuffleCards() {
+            if (activeWords.length <= 1) return;
+
+            // Fisher-Yates Shuffle
+            for (let i = activeWords.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [activeWords[i], activeWords[j]] = [activeWords[j], activeWords[i]];
+            }
+            currentIdx = 0;
+            isFlipped = false;
+            renderFlashcard();
+        }
+
+        function toggleStar(e) {
+            e.stopPropagation(); // Avoid flipping when clicking star
+            toggleStarDirect();
+        }
+
+        function toggleStarDirect() {
+            if (activeWords.length === 0) return;
+            const word = activeWords[currentIdx];
+            const idx = starredIds.indexOf(word.id);
+            if (idx > -1) {
+                starredIds.splice(idx, 1);
+            } else {
+                starredIds.push(word.id);
+            }
+            localStorage.setItem('chem11_starred', JSON.stringify(starredIds));
+            updateStats();
+            renderFlashcard();
+        }
+
+        function toggleMastery(e) {
+            e.stopPropagation(); // Avoid flipping when clicking mastery
+            toggleCardSelectionStatus();
+        }
+
+        function toggleCardSelectionStatus() {
+            if (activeWords.length === 0) return;
+            const word = activeWords[currentIdx];
+            const idx = masteredIds.indexOf(word.id);
+            if (idx > -1) {
+                masteredIds.splice(idx, 1);
+            } else {
+                masteredIds.push(word.id);
+            }
+            localStorage.setItem('chem11_mastered', JSON.stringify(masteredIds));
+            updateStats();
+            renderFlashcard();
+        }
+
+        function toggleStarFilter() {
+            showStarredOnly = !showStarredOnly;
+            const btn = document.getElementById('starFilterBtn');
+            if (showStarredOnly) {
+                btn.className = "flex items-center gap-2 px-4 py-2 border border-amber-300 bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 rounded-xl text-sm font-bold transition";
+            } else {
+                btn.className = "flex items-center gap-2 px-4 py-2 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-xl text-sm font-semibold text-gray-600 dark:text-gray-400 transition hover:bg-amber-50 hover:text-amber-500";
+            }
+            filterAndPopulateData();
+        }
+
+        // ------------------------------------
+        // TEXT TO SPEECH (BILINGUAL)
+        // ------------------------------------
+        function speakWord(e) {
+            e.stopPropagation();
+            if (activeWords.length === 0) return;
+            const text = activeWords[currentIdx].english;
+            speakText(text, 'en-US');
+        }
+
+        function speakDefinition(e) {
+            e.stopPropagation();
+            if (activeWords.length === 0) return;
+            const word = activeWords[currentIdx];
+            speakText(`${word.chinese}。 ${word.definition}`, 'zh-TW');
+        }
+
+        function speakText(text, lang) {
+            if (!('speechSynthesis' in window)) {
+                alert('Text-to-speech is not supported on this browser.');
+                return;
+            }
+            window.speechSynthesis.cancel(); // Stop current speakings
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = lang;
+
+            // Attempt to choose a representative voice for the lang
+            const voices = window.speechSynthesis.getVoices();
+            const matchingVoice = voices.find(v => v.lang.startsWith(lang));
+            if (matchingVoice) {
+                utterance.voice = matchingVoice;
+            }
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // ------------------------------------
+        // MCQ QUIZ COMPONENT
+        // ------------------------------------
+        function resetQuiz() {
+            document.getElementById('quiz-start-screen').classList.remove('hidden');
+            document.getElementById('quiz-question-screen').classList.add('hidden');
+            document.getElementById('quiz-summary-screen').classList.add('hidden');
+            document.getElementById('quizScoreText').innerText = "Score: 0 / 0";
+            document.getElementById('quizAccuracyText').innerText = "Accuracy: 0%";
+        }
+
+        function startQuiz() {
+            // Pool terms based on selected topic filter
+            const topicVal = document.getElementById('topicFilter').value;
+            let pool = [...vocabularyData];
+            if (topicVal !== 'all') {
+                pool = pool.filter(item => item.topicId === parseInt(topicVal));
+            }
+
+            if (pool.length < 4) {
+                alert("Need at least 4 items in this topic to generate a quiz pool!");
+                return;
+            }
+
+            // Shuffle pool to pick 10 questions (or max pool size)
+            const shuffledPool = [...pool].sort(() => 0.5 - Math.random());
+            mcqQuestionsList = shuffledPool.slice(0, Math.min(10, shuffledPool.length));
+
+            mcqCurrentIndex = 0;
+            mcqScore = 0;
+            mcqAnswered = false;
+
+            document.getElementById('quiz-start-screen').classList.add('hidden');
+            document.getElementById('quiz-summary-screen').classList.add('hidden');
+            document.getElementById('quiz-question-screen').classList.remove('hidden');
+
+            loadMcqQuestion();
+        }
+
+        function loadMcqQuestion() {
+            mcqAnswered = false;
+            document.getElementById('quizAnswerFeedback').classList.add('hidden');
+
+            const currentQuestion = mcqQuestionsList[mcqCurrentIndex];
+            document.getElementById('mcqQuestionTerm').innerText = currentQuestion.english;
+
+            // Progress indicators
+            document.getElementById('quizProgressText').innerText = `${mcqCurrentIndex + 1} of ${mcqQuestionsList.length}`;
+            const percentage = ((mcqCurrentIndex) / mcqQuestionsList.length) * 100;
+            document.getElementById('quizProgressBar').style.width = `${percentage}%`;
+
+            // Prepare answers: 1 correct, 3 wrong distractors
+            let distractors = vocabularyData.filter(item => item.id !== currentQuestion.id);
+            distractors = distractors.sort(() => 0.5 - Math.random()).slice(0, 3);
+
+            const options = [currentQuestion, ...distractors].sort(() => 0.5 - Math.random());
+
+            const container = document.getElementById('mcqOptionsContainer');
+            container.innerHTML = '';
+
+            options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-indigo-400 hover:bg-indigo-50/20 text-gray-800 dark:text-gray-100 font-medium transition flex items-start gap-3 active:scale-[0.99]";
+                btn.dataset.id = opt.id;
+                btn.onclick = () => selectMcqAnswer(btn, opt.id, currentQuestion.id);
+                btn.innerHTML = `
+                    <span class="flex-none w-6 h-6 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center text-xs font-bold text-gray-500 uppercase">${String.fromCharCode(65 + idx)}</span>
+                    <span class="flex-1">${opt.chinese} - <span class="text-xs text-gray-500 dark:text-gray-400 font-normal leading-relaxed">${opt.definition}</span></span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function selectMcqAnswer(selectedBtn, selectedId, correctId) {
+            if (mcqAnswered) return;
+            mcqAnswered = true;
+
+            const buttons = document.getElementById('mcqOptionsContainer').children;
+            let isCorrect = selectedId === correctId;
+
+            if (isCorrect) {
+                mcqScore++;
+                selectedBtn.className = "w-full text-left p-4 rounded-xl border border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 font-medium flex items-start gap-3";
+                selectedBtn.querySelector('span').className = "flex-none w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center text-xs font-bold text-white uppercase";
+            } else {
+                selectedBtn.className = "w-full text-left p-4 rounded-xl border border-rose-500 bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300 font-medium flex items-start gap-3";
+                selectedBtn.querySelector('span').className = "flex-none w-6 h-6 bg-rose-500 rounded-full flex items-center justify-center text-xs font-bold text-white uppercase";
+            }
+
+            // Lock all option buttons and highlight the correct answer visually in green
+            Array.from(buttons).forEach(btn => {
+                btn.style.pointerEvents = 'none';
+                if (parseInt(btn.dataset.id) === correctId) {
+                    btn.className = "w-full text-left p-4 rounded-xl border border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 font-medium flex items-start gap-3";
+                    btn.querySelector('span').className = "flex-none w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center text-xs font-bold text-white uppercase";
+                }
+            });
+
+            // Re-render other indicators
+            const accuracy = Math.round((mcqScore / (mcqCurrentIndex + 1)) * 100);
+            document.getElementById('quizScoreText').innerText = `Score: ${mcqScore} / ${mcqCurrentIndex + 1}`;
+            document.getElementById('quizAccuracyText').innerText = `Accuracy: ${accuracy}%`;
+
+            // Reveal Feedback box
+            const feedbackBox = document.getElementById('quizAnswerFeedback');
+            const feedbackText = document.getElementById('feedbackText');
+            feedbackBox.classList.remove('hidden');
+
+            if (isCorrect) {
+                feedbackBox.className = "p-4 rounded-xl text-sm font-semibold bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-between";
+                feedbackText.innerText = "Correct! Well done.";
+            } else {
+                feedbackBox.className = "p-4 rounded-xl text-sm font-semibold bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 flex items-center justify-between";
+                feedbackText.innerText = "Incorrect. Review this card carefully!";
+            }
+        }
+
+        function nextMcqQuestion() {
+            mcqCurrentIndex++;
+            if (mcqCurrentIndex < mcqQuestionsList.length) {
+                loadMcqQuestion();
+            } else {
+                // Show Quiz Summary
+                document.getElementById('quiz-question-screen').classList.add('hidden');
+                document.getElementById('quiz-summary-screen').classList.remove('hidden');
+
+                const accuracy = Math.round((mcqScore / mcqQuestionsList.length) * 100);
+                document.getElementById('mcqFinalScore').innerText = `${mcqScore} / ${mcqQuestionsList.length}`;
+                document.getElementById('mcqFinalAccuracy').innerText = `${accuracy}%`;
+            }
+        }
+
+        // ------------------------------------
+        // MATCHING GAME COMPONENT
+        // ------------------------------------
+        function resetMatchingGame() {
+            if (matchTimerInterval) clearInterval(matchTimerInterval);
+            document.getElementById('match-start-screen').classList.remove('hidden');
+            document.getElementById('match-game-area').classList.add('hidden');
+            document.getElementById('match-success-screen').classList.add('hidden');
+            document.getElementById('matchTimer').innerText = "0.0s";
+        }
+
+        function startMatchingGame() {
+            // Clear prior states
+            if (matchTimerInterval) clearInterval(matchTimerInterval);
+            matchSelectedLeft = null;
+            matchSelectedRight = null;
+            matchPairsMatchedCount = 0;
+
+            // Fetch a random pool of 6 items from active topic
+            const topicVal = document.getElementById('topicFilter').value;
+            let pool = [...vocabularyData];
+            if (topicVal !== 'all') {
+                pool = pool.filter(item => item.topicId === parseInt(topicVal));
+            }
+
+            if (pool.length < 6) {
+                alert("Need at least 6 vocabulary terms in this topic to generate a matching board!");
+                return;
+            }
+
+            // Shuffle pool and select 6 items
+            const random6 = [...pool].sort(() => 0.5 - Math.random()).slice(0, 6);
+
+            // Left Col: English (shuffled)
+            const leftColData = [...random6].sort(() => 0.5 - Math.random());
+            // Right Col: Chinese translations (shuffled differently)
+            const rightColData = [...random6].sort(() => 0.5 - Math.random());
+
+            // Build Left Column list items
+            const leftContainer = document.getElementById('matchEnglishCol');
+            leftContainer.innerHTML = '';
+            leftColData.forEach(item => {
+                const btn = document.createElement('button');
+                btn.id = `match-left-${item.id}`;
+                btn.className = "w-full text-left p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 font-bold transition hover:border-brand-500 shadow-sm";
+                btn.innerText = item.english;
+                btn.onclick = () => selectMatchLeft(item.id, btn);
+                leftContainer.appendChild(btn);
+            });
+
+            // Build Right Column list items
+            const rightContainer = document.getElementById('matchChineseCol');
+            rightContainer.innerHTML = '';
+            rightColData.forEach(item => {
+                const btn = document.createElement('button');
+                btn.id = `match-right-${item.id}`;
+                btn.className = "w-full text-left p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 font-medium transition hover:border-brand-500 shadow-sm text-sm";
+                btn.innerHTML = `<strong>${item.chinese}</strong>: <span class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">${item.definition}</span>`;
+                btn.onclick = () => selectMatchRight(item.id, btn);
+                rightContainer.appendChild(btn);
+            });
+
+            // Hide/Show Screens
+            document.getElementById('match-start-screen').classList.add('hidden');
+            document.getElementById('match-success-screen').classList.add('hidden');
+            document.getElementById('match-game-area').classList.remove('hidden');
+
+            // Timer Initialization
+            matchStartTime = Date.now();
+            matchTimerInterval = setInterval(() => {
+                const elapsed = (Date.now() - matchStartTime) / 1000;
+                document.getElementById('matchTimer').innerText = elapsed.toFixed(1) + 's';
+            }, 100);
+        }
+
+        function selectMatchLeft(id, element) {
+            // If already matched, ignore
+            if (element.classList.contains('bg-emerald-500') || element.classList.contains('opacity-40')) return;
+
+            // Deselect old selection
+            if (matchSelectedLeft) {
+                matchSelectedLeft.element.classList.remove('border-brand-500', 'bg-brand-50', 'dark:bg-brand-950/20');
+            }
+
+            matchSelectedLeft = { id, element };
+            element.classList.add('border-brand-500', 'bg-brand-50', 'dark:bg-brand-950/20');
+
+            checkMatchSuccess();
+        }
+
+        function selectMatchRight(id, element) {
+            // If already matched, ignore
+            if (element.classList.contains('bg-emerald-500') || element.classList.contains('opacity-40')) return;
+
+            // Deselect old selection
+            if (matchSelectedRight) {
+                matchSelectedRight.element.classList.remove('border-brand-500', 'bg-brand-50', 'dark:bg-brand-950/20');
+            }
+
+            matchSelectedRight = { id, element };
+            element.classList.add('border-brand-500', 'bg-brand-50', 'dark:bg-brand-950/20');
+
+            checkMatchSuccess();
+        }
+
+        function checkMatchSuccess() {
+            if (matchSelectedLeft && matchSelectedRight) {
+                const left = matchSelectedLeft;
+                const right = matchSelectedRight;
+
+                if (left.id === right.id) {
+                    // Match Correct!
+                    left.element.className = "w-full text-left p-4 rounded-xl border border-emerald-500 bg-emerald-500 text-white font-bold transition shadow-sm opacity-40 pointer-events-none";
+                    right.element.className = "w-full text-left p-4 rounded-xl border border-emerald-500 bg-emerald-500 text-white transition shadow-sm opacity-40 pointer-events-none text-sm";
+
+                    matchPairsMatchedCount++;
+
+                    // Reset current selections
+                    matchSelectedLeft = null;
+                    matchSelectedRight = null;
+
+                    if (matchPairsMatchedCount === 6) {
+                        handleMatchingWin();
+                    }
+                } else {
+                    // Match Incorrect. Highlight red temporarily and reset
+                    const tempLeft = left.element;
+                    const tempRight = right.element;
+
+                    tempLeft.className = "w-full text-left p-4 rounded-xl border border-rose-500 bg-rose-500 text-white font-bold transition shadow-sm";
+                    tempRight.className = "w-full text-left p-4 rounded-xl border border-rose-500 bg-rose-500 text-white transition shadow-sm text-sm";
+
+                    matchSelectedLeft = null;
+                    matchSelectedRight = null;
+
+                    setTimeout(() => {
+                        tempLeft.className = "w-full text-left p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 font-bold transition hover:border-brand-500 shadow-sm";
+                        tempRight.className = "w-full text-left p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 font-medium transition hover:border-brand-500 shadow-sm text-sm text-gray-500 dark:text-gray-400";
+                    }, 600);
+                }
+            }
+        }
+
+        function handleMatchingWin() {
+            clearInterval(matchTimerInterval);
+            const totalElapsed = (Date.now() - matchStartTime) / 1000;
+
+            // Render Win Overlay
+            document.getElementById('match-game-area').classList.add('hidden');
+            document.getElementById('match-success-screen').classList.remove('hidden');
+            document.getElementById('matchFinalTime').innerText = totalElapsed.toFixed(1) + ' seconds';
+
+            // High Score Storage
+            if (!matchBestTime || totalElapsed < matchBestTime) {
+                matchBestTime = totalElapsed;
+                localStorage.setItem('chem11_match_best', matchBestTime.toString());
+                document.getElementById('matchBestTime').innerText = matchBestTime.toFixed(1) + 's';
+            }
+        }
+
+        // ------------------------------------
+        // REFERENCE TABLE COMPONENT
+        // ------------------------------------
+        function renderTable() {
+            const tableBody = document.getElementById('referenceTableBody');
+            tableBody.innerHTML = '';
+
+            // Sort active words
+            let sortedWords = [...activeWords];
+            sortedWords.sort((a, b) => {
+                let valA = a[tableSortKey];
+                let valB = b[tableSortKey];
+
+                if (typeof valA === 'string') valA = valA.toLowerCase();
+                if (typeof valB === 'string') valB = valB.toLowerCase();
+
+                if (valA < valB) return tableSortAsc ? -1 : 1;
+                if (valA > valB) return tableSortAsc ? 1 : -1;
+                return 0;
+            });
+
+            if (sortedWords.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="p-8 text-center text-gray-400 dark:text-gray-500">
+                            No terms match your filter or search input.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            sortedWords.forEach(word => {
+                const isStarred = starredIds.includes(word.id);
+                const isMastered = masteredIds.includes(word.id);
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-gray-50/50 dark:hover:bg-gray-850/50 border-b border-gray-100 dark:border-gray-800 transition";
+
+                tr.innerHTML = `
+                    <td class="p-4 text-center">
+                        <button onclick="toggleTableStar(${word.id})" class="p-1 text-gray-300 hover:text-amber-500 transition">
+                            <i data-lucide="star" class="w-4 h-4 ${isStarred ? 'text-amber-500 fill-amber-500' : ''}"></i>
+                        </button>
+                    </td>
+                    <td class="p-4 font-mono font-bold text-gray-400 dark:text-gray-500">${word.id}</td>
+                    <td class="p-4 font-bold text-gray-900 dark:text-white">${word.english}</td>
+                    <td class="p-4 font-semibold text-indigo-600 dark:text-indigo-400">${word.chinese}</td>
+                    <td class="p-4 text-gray-600 dark:text-gray-300 leading-relaxed font-medium">${word.definition}</td>
+                    <td class="p-4 text-center">
+                        <button onclick="toggleTableMastery(${word.id})" class="px-2.5 py-1 text-xs rounded-full border transition font-bold ${
+                            isMastered
+                            ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/50'
+                            : 'bg-gray-50 dark:bg-gray-700 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-600'
+                        }">
+                            ${isMastered ? 'Mastered' : 'Unmastered'}
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+            lucide.createIcons();
+        }
+
+        function sortTableBy(key) {
+            if (tableSortKey === key) {
+                tableSortAsc = !tableSortAsc;
+            } else {
+                tableSortKey = key;
+                tableSortAsc = true;
+            }
+            renderTable();
+        }
+
+        function toggleTableStar(id) {
+            const idx = starredIds.indexOf(id);
+            if (idx > -1) {
+                starredIds.splice(idx, 1);
+            } else {
+                starredIds.push(id);
+            }
+            localStorage.setItem('chem11_starred', JSON.stringify(starredIds));
+            updateStats();
+            renderTable();
+        }
+
+        function toggleTableMastery(id) {
+            const idx = masteredIds.indexOf(id);
+            if (idx > -1) {
+                masteredIds.splice(idx, 1);
+            } else {
+                masteredIds.push(id);
+            }
+            localStorage.setItem('chem11_mastered', JSON.stringify(masteredIds));
+            updateStats();
+            renderTable();
+        }
+
+        // ------------------------------------
+        // EXPORT TO CSV
+        // ------------------------------------
+        function exportTableToCSV() {
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "ID,English Term,Traditional Chinese,1-Sentence Definition / Formula\n";
+
+            vocabularyData.forEach(word => {
+                // Sanitize definition fields containing potential commas
+                const cleanDef = word.definition.replace(/"/g, '""');
+                csvContent += `${word.id},"${word.english}","${word.chinese}","${cleanDef}"\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "chem11_bilingual_vocabulary.csv");
+            document.body.appendChild(link); // Required for FF
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
